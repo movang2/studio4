@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -163,6 +164,31 @@ export function useTopicTally() {
       );
   };
 
+  const exportData = () => {
+    const dataStr = JSON.stringify(topics, null, 2);
+    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+    const exportFileDefaultName = `topictally-backup-${new Date().toISOString().split('T')[0]}.json`;
+
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
+  };
+
+  const importData = (jsonData: string) => {
+    try {
+      const parsed = JSON.parse(jsonData);
+      if (Array.isArray(parsed)) {
+        setTopics(parsed);
+        if (parsed.length > 0) setActiveTopicId(parsed[0].id);
+        return true;
+      }
+    } catch (e) {
+      console.error("Failed to import topics", e);
+    }
+    return false;
+  };
+
   const activeTopic = topics.find((t) => t.id === activeTopicId) || null;
 
   return {
@@ -176,6 +202,8 @@ export function useTopicTally() {
     toggleTask,
     deleteTask,
     addBatchTasks,
+    exportData,
+    importData,
     isLoaded
   };
 }

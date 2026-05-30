@@ -22,6 +22,8 @@ export default function Home() {
     toggleTask,
     deleteTask,
     addBatchTasks,
+    exportData,
+    importData,
     isLoaded
   } = useTopicTally();
 
@@ -43,6 +45,8 @@ export default function Home() {
           onSelectTopic={setActiveTopicId}
           onAddTopic={addTopic}
           onDeleteTopic={deleteTopic}
+          onExportData={exportData}
+          onImportData={importData}
         />
         
         <main className="flex-1 flex flex-col relative overflow-hidden">

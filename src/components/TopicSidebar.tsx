@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { 
   Sidebar, 
   SidebarHeader, 
@@ -15,10 +15,11 @@ import {
   SidebarMenuButton 
 } from "@/components/ui/sidebar";
 import { Topic } from "@/lib/types";
-import { Trash2, FolderOpen, Target, Hash, PlusCircle } from "lucide-react";
+import { Trash2, FolderOpen, Target, Hash, PlusCircle, Download, Upload, Database } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { AddTopicDialog } from "./AddTopicDialog";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 
 interface TopicSidebarProps {
   topics: Topic[];
@@ -26,6 +27,8 @@ interface TopicSidebarProps {
   onSelectTopic: (id: string) => void;
   onAddTopic: (name: string) => void;
   onDeleteTopic: (id: string) => void;
+  onExportData: () => void;
+  onImportData: (data: string) => boolean;
 }
 
 export function TopicSidebar({ 
@@ -33,8 +36,43 @@ export function TopicSidebar({
   activeTopicId, 
   onSelectTopic, 
   onAddTopic, 
-  onDeleteTopic 
+  onDeleteTopic,
+  onExportData,
+  onImportData
 }: TopicSidebarProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const content = event.target?.result as string;
+        const success = onImportData(content);
+        if (success) {
+          toast({
+            title: "Khôi phục thành công",
+            description: "Dữ liệu của bạn đã được cập nhật từ file JSON.",
+          });
+        } else {
+          toast({
+            title: "Lỗi khôi phục",
+            description: "File JSON không hợp lệ.",
+            variant: "destructive",
+          });
+        }
+      };
+      reader.readAsText(file);
+    }
+    // Reset input value to allow re-importing same file
+    if (e.target) e.target.value = '';
+  };
+
   return (
     <Sidebar className="border-r border-sidebar-border shadow-sm">
       <SidebarHeader className="p-6">
@@ -48,7 +86,6 @@ export function TopicSidebar({
           </div>
         </div>
 
-        {/* Nút thêm danh mục nổi bật ngay dưới Header */}
         <AddTopicDialog 
           onAddTopic={onAddTopic} 
           trigger={
@@ -69,8 +106,15 @@ export function TopicSidebar({
           <SidebarGroupContent>
             <SidebarMenu className="px-2">
               {topics.map((topic) => {
-                const completedCount = topic.tasks.filter(t => t.completed).length;
-                const totalCount = topic.tasks.length;
+                const countAllTasks = (tasks: any[]): number => {
+                  return tasks.reduce((acc, task) => acc + 1 + countAllTasks(task.children), 0);
+                };
+                const countCompletedTasks = (tasks: any[]): number => {
+                  return tasks.reduce((acc, task) => acc + (task.completed ? 1 : 0) + countCompletedTasks(task.children), 0);
+                };
+                
+                const totalCount = countAllTasks(topic.tasks);
+                const completedCount = countCompletedTasks(topic.tasks);
                 const progress = totalCount === 0 ? 0 : (completedCount / totalCount) * 100;
 
                 return (
@@ -125,6 +169,38 @@ export function TopicSidebar({
                 );
               })}
             </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup className="mt-4">
+          <div className="px-4 mb-2 flex items-center gap-2">
+            <Database className="w-3.5 h-3.5 text-muted-foreground" />
+            <SidebarGroupLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Dữ liệu</SidebarGroupLabel>
+          </div>
+          <SidebarGroupContent className="px-2 space-y-1">
+            <Button 
+              variant="ghost" 
+              className="w-full justify-start gap-2 rounded-xl text-sm font-medium hover:bg-sidebar-accent h-10"
+              onClick={onExportData}
+            >
+              <Download className="w-4 h-4 text-primary" />
+              Lưu file JSON
+            </Button>
+            <input 
+              type="file" 
+              accept=".json" 
+              className="hidden" 
+              ref={fileInputRef}
+              onChange={handleFileChange}
+            />
+            <Button 
+              variant="ghost" 
+              className="w-full justify-start gap-2 rounded-xl text-sm font-medium hover:bg-sidebar-accent h-10"
+              onClick={handleImportClick}
+            >
+              <Upload className="w-4 h-4 text-accent" />
+              Khôi phục JSON
+            </Button>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>

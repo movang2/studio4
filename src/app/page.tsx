@@ -1,4 +1,3 @@
-
 "use client";
 
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -19,7 +18,7 @@ export default function Home() {
     addTopic,
     deleteTopic,
     addTask,
-    toggleTask,
+    editTask,
     deleteTask,
     addBatchTasks,
     exportData,
@@ -31,7 +30,7 @@ export default function Home() {
     return (
       <div className="h-screen w-full flex flex-col items-center justify-center bg-background">
         <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
-        <p className="text-muted-foreground animate-pulse font-medium">Đang chuẩn bị không gian làm việc...</p>
+        <p className="text-muted-foreground animate-pulse font-medium">Đang mở sổ tay của bạn...</p>
       </div>
     );
   }
@@ -54,7 +53,7 @@ export default function Home() {
             <TaskBoard
               topic={activeTopic}
               onAddTask={addTask}
-              onToggleTask={toggleTask}
+              onEditTask={editTask}
               onDeleteTask={deleteTask}
               onAddBatchTasks={addBatchTasks}
             />
@@ -63,9 +62,9 @@ export default function Home() {
               <div className="w-24 h-24 bg-primary/10 rounded-[2rem] flex items-center justify-center mb-8 rotate-3 shadow-xl shadow-primary/5">
                 <FolderPlus className="w-12 h-12 text-primary" />
               </div>
-              <h2 className="text-3xl font-extrabold mb-4 tracking-tight">Sẵn sàng để tổ chức?</h2>
+              <h2 className="text-3xl font-extrabold mb-4 tracking-tight">Bắt đầu học ngay</h2>
               <p className="text-muted-foreground mb-10 text-lg leading-relaxed">
-                Hãy tạo một <strong>Danh mục</strong> mới (như Công việc, Đời sống, Sức khỏe...) để bắt đầu phân loại và quản lý các ghi chú của bạn một cách hiệu quả nhất.
+                Hãy tạo một <strong>Danh mục kiến thức</strong> mới (như Lịch sử, Lập trình, Ngoại ngữ...) để bắt đầu ghi chép một cách khoa học.
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">

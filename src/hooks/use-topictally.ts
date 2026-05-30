@@ -1,17 +1,16 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
 import { Topic, Task } from "@/lib/types";
 import { useUser, useFirestore } from "@/firebase";
-import { doc, setDoc, onSnapshot, collection } from "firebase/firestore";
+import { doc, setDoc, onSnapshot } from "firebase/firestore";
 
-const STORAGE_KEY = "topictally_data_v2";
+const STORAGE_KEY = "topictally_data_v3";
 
 const DEFAULT_TOPICS: Topic[] = [
   {
     id: "1",
-    name: "Ghi chú chung",
+    name: "Ghi chú học tập",
     tasks: [],
     color: "hsl(227, 65%, 48%)",
   },
@@ -24,7 +23,6 @@ export function useTopicTally() {
   const { user } = useUser();
   const db = useFirestore();
 
-  // Load from LocalStorage initially
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
@@ -43,7 +41,6 @@ export function useTopicTally() {
     setIsLoaded(true);
   }, []);
 
-  // Sync with Firestore if logged in
   useEffect(() => {
     if (!db || !user) return;
 
@@ -61,7 +58,6 @@ export function useTopicTally() {
     return () => unsubscribe();
   }, [db, user]);
 
-  // Auto-save to LocalStorage & Cloud
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(topics));
@@ -108,14 +104,12 @@ export function useTopicTally() {
     }, []);
   };
 
-  const addTask = (topicId: string, content: string, parentId?: string, image?: string) => {
+  const addTask = (topicId: string, content: string, parentId?: string) => {
     const newTask: Task = { 
       id: crypto.randomUUID(), 
       content, 
-      completed: false, 
       createdAt: Date.now(), 
       children: [],
-      image
     };
 
     setTopics((prev) =>
@@ -130,13 +124,13 @@ export function useTopicTally() {
     );
   };
 
-  const toggleTask = (topicId: string, taskId: string) => {
+  const editTask = (topicId: string, taskId: string, newContent: string) => {
     setTopics((prev) =>
       prev.map((t) => {
         if (t.id !== topicId) return t;
         return {
           ...t,
-          tasks: updateTaskInTree(t.tasks, taskId, (task) => ({ ...task, completed: !task.completed }))
+          tasks: updateTaskInTree(t.tasks, taskId, (task) => ({ ...task, content: newContent }))
         };
       })
     );
@@ -152,7 +146,7 @@ export function useTopicTally() {
   };
 
   const addBatchTasks = (topicId: string, contents: string[]) => {
-    const newTasks: Task[] = contents.map(c => ({ id: crypto.randomUUID(), content: c, completed: false, createdAt: Date.now(), children: [] }));
+    const newTasks: Task[] = contents.map(c => ({ id: crypto.randomUUID(), content: c, createdAt: Date.now(), children: [] }));
     setTopics((prev) => prev.map((t) => t.id === topicId ? { ...t, tasks: [...t.tasks, ...newTasks] } : t));
   };
 
@@ -181,7 +175,7 @@ export function useTopicTally() {
 
   return {
     topics, activeTopic, activeTopicId, setActiveTopicId,
-    addTopic, deleteTopic, addTask, toggleTask, deleteTask, addBatchTasks,
+    addTopic, deleteTopic, addTask, editTask, deleteTask, addBatchTasks,
     exportData, importData, isLoaded
   };
 }

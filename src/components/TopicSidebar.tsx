@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useRef } from "react";
@@ -15,8 +14,7 @@ import {
   SidebarMenuButton 
 } from "@/components/ui/sidebar";
 import { Topic } from "@/lib/types";
-import { Trash2, FolderOpen, Target, Hash, PlusCircle, Download, Upload, LogIn, LogOut, UserCircle } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
+import { Trash2, FolderOpen, Target, PlusCircle, Download, Upload, LogIn, LogOut, UserCircle } from "lucide-react";
 import { AddTopicDialog } from "./AddTopicDialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -53,7 +51,7 @@ export function TopicSidebar({
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
-      toast({ title: "Đã đăng nhập", description: "Dữ liệu sẽ được đồng bộ với Gmail của bạn." });
+      toast({ title: "Đã đăng nhập", description: "Ghi chú của bạn đã được đồng bộ." });
     } catch (error) {
       toast({ title: "Lỗi đăng nhập", variant: "destructive" });
     }
@@ -96,11 +94,10 @@ export function TopicSidebar({
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight text-primary">TopicTally</h1>
-            <p className="text-xs text-muted-foreground">Smart Organization</p>
+            <p className="text-xs text-muted-foreground">Kiến thức là sức mạnh</p>
           </div>
         </div>
 
-        {/* Nút đăng nhập Gmail */}
         <div className="mb-4">
           {user ? (
             <div className="flex items-center justify-between p-2 bg-primary/5 rounded-xl border border-primary/10">
@@ -121,7 +118,7 @@ export function TopicSidebar({
           ) : (
             <Button onClick={handleLogin} variant="outline" className="w-full gap-2 rounded-xl py-6 border-dashed border-2 hover:border-primary hover:bg-primary/5 transition-all">
               <LogIn className="w-4 h-4 text-primary" />
-              <span className="font-semibold">Đăng nhập Gmail</span>
+              <span className="font-semibold">Đăng nhập đồng bộ</span>
             </Button>
           )}
         </div>
@@ -140,44 +137,33 @@ export function TopicSidebar({
       <SidebarContent>
         <SidebarGroup>
           <div className="px-4 mb-2">
-            <SidebarGroupLabel className="text-sm font-semibold text-foreground uppercase tracking-wider">Danh mục của bạn</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-sm font-semibold text-foreground uppercase tracking-wider">Danh mục kiến thức</SidebarGroupLabel>
           </div>
           <SidebarGroupContent>
             <SidebarMenu className="px-2">
-              {topics.map((topic) => {
-                const countAll = (tasks: any[]): number => tasks.reduce((acc, t) => acc + 1 + countAll(t.children), 0);
-                const countDone = (tasks: any[]): number => tasks.reduce((acc, t) => acc + (t.completed ? 1 : 0) + countDone(t.children), 0);
-                const total = countAll(topic.tasks);
-                const done = countDone(topic.tasks);
-                const progress = total === 0 ? 0 : (done / total) * 100;
-
-                return (
-                  <SidebarMenuItem key={topic.id} className="mb-1">
-                    <SidebarMenuButton
-                      isActive={activeTopicId === topic.id}
-                      onClick={() => onSelectTopic(topic.id)}
-                      className={`w-full group rounded-xl p-3 h-auto ${activeTopicId === topic.id ? "bg-primary text-white" : "hover:bg-sidebar-accent"}`}
-                    >
-                      <div className="w-full">
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center gap-2">
-                            <FolderOpen className={`w-4 h-4 ${activeTopicId === topic.id ? "text-white" : "text-primary"}`} />
-                            <span className="font-medium truncate">{topic.name}</span>
-                          </div>
-                          <span 
-                            role="button"
-                            onClick={(e) => { e.stopPropagation(); onDeleteTopic(topic.id); }} 
-                            className={`opacity-0 group-hover:opacity-100 p-1 rounded-md transition-opacity cursor-pointer ${activeTopicId === topic.id ? "text-white/60 hover:text-white" : "text-muted-foreground hover:text-destructive"}`}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </span>
-                        </div>
-                        <Progress value={progress} className={`h-1 ${activeTopicId === topic.id ? "bg-white/20" : "bg-secondary"}`} indicatorClassName={activeTopicId === topic.id ? "bg-white" : "bg-accent"} />
+              {topics.map((topic) => (
+                <SidebarMenuItem key={topic.id} className="mb-1">
+                  <SidebarMenuButton
+                    isActive={activeTopicId === topic.id}
+                    onClick={() => onSelectTopic(topic.id)}
+                    className={`w-full group rounded-xl p-3 h-auto ${activeTopicId === topic.id ? "bg-primary text-white" : "hover:bg-sidebar-accent"}`}
+                  >
+                    <div className="w-full flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <FolderOpen className={`w-4 h-4 ${activeTopicId === topic.id ? "text-white" : "text-primary"}`} />
+                        <span className="font-medium truncate">{topic.name}</span>
                       </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
+                      <span 
+                        role="button"
+                        onClick={(e) => { e.stopPropagation(); onDeleteTopic(topic.id); }} 
+                        className={`opacity-0 group-hover:opacity-100 p-1 rounded-md transition-opacity cursor-pointer ${activeTopicId === topic.id ? "text-white/60 hover:text-white" : "text-muted-foreground hover:text-destructive"}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -186,16 +172,16 @@ export function TopicSidebar({
       <SidebarFooter className="p-4 border-t border-sidebar-border bg-muted/30">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2 px-2 mb-1">
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Quản lý dữ liệu</span>
+            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Sao lưu dữ liệu</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Button variant="outline" size="sm" className="rounded-xl h-10 gap-1 text-[11px] font-bold" onClick={onExportData}>
               <Download className="w-3.5 h-3.5" />
-              Lưu JSON
+              Xuất JSON
             </Button>
             <Button variant="outline" size="sm" className="rounded-xl h-10 gap-1 text-[11px] font-bold" onClick={handleImportClick}>
               <Upload className="w-3.5 h-3.5" />
-              Khôi phục
+              Nhập JSON
             </Button>
           </div>
           <input type="file" accept=".json" className="hidden" ref={fileInputRef} onChange={handleFileChange} />

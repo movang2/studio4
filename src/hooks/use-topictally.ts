@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Topic, Task } from "@/lib/types";
 
-const STORAGE_KEY = "topictally_data_v2"; // Update key for new structure
+const STORAGE_KEY = "topictally_data_v2";
 
 const DEFAULT_TOPICS: Topic[] = [
   {
@@ -74,7 +74,6 @@ export function useTopicTally() {
     }
   };
 
-  // Helper function to update task in a tree
   const updateTaskInTree = (tasks: Task[], taskId: string, updater: (task: Task) => Task | null): Task[] => {
     return tasks.reduce((acc: Task[], task) => {
       if (task.id === taskId) {
@@ -90,13 +89,14 @@ export function useTopicTally() {
     }, []);
   };
 
-  const addTask = (topicId: string, content: string, parentId?: string) => {
+  const addTask = (topicId: string, content: string, parentId?: string, image?: string) => {
     const newTask: Task = { 
       id: crypto.randomUUID(), 
       content, 
       completed: false, 
       createdAt: Date.now(), 
-      children: [] 
+      children: [],
+      image
     };
 
     setTopics((prev) =>

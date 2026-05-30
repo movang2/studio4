@@ -164,9 +164,13 @@ export function TopicSidebar({
                             <FolderOpen className={`w-4 h-4 ${activeTopicId === topic.id ? "text-white" : "text-primary"}`} />
                             <span className="font-medium truncate">{topic.name}</span>
                           </div>
-                          <button onClick={(e) => { e.stopPropagation(); onDeleteTopic(topic.id); }} className={`opacity-0 group-hover:opacity-100 p-1 rounded-md transition-opacity ${activeTopicId === topic.id ? "text-white/60 hover:text-white" : "text-muted-foreground hover:text-destructive"}`}>
+                          <span 
+                            role="button"
+                            onClick={(e) => { e.stopPropagation(); onDeleteTopic(topic.id); }} 
+                            className={`opacity-0 group-hover:opacity-100 p-1 rounded-md transition-opacity cursor-pointer ${activeTopicId === topic.id ? "text-white/60 hover:text-white" : "text-muted-foreground hover:text-destructive"}`}
+                          >
                             <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          </span>
                         </div>
                         <Progress value={progress} className={`h-1 ${activeTopicId === topic.id ? "bg-white/20" : "bg-secondary"}`} indicatorClassName={activeTopicId === topic.id ? "bg-white" : "bg-accent"} />
                       </div>

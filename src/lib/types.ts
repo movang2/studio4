@@ -3,6 +3,7 @@ export interface Task {
   content: string;
   completed: boolean;
   createdAt: number;
+  children: Task[];
 }
 
 export interface Topic {

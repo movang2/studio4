@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -6,7 +5,6 @@ import { Topic } from "@/lib/types";
 import { 
   Plus, 
   CheckCircle2, 
-  Circle, 
   Trash2, 
   Sparkles, 
   Loader2, 
@@ -17,14 +15,14 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { smartTaskBreakdown } from "@/ai/flows/smart-task-breakdown-tool";
 import { useToast } from "@/hooks/use-toast";
+import { TaskItem } from "./TaskItem";
 
 interface TaskBoardProps {
   topic: Topic;
-  onAddTask: (topicId: string, content: string) => void;
+  onAddTask: (topicId: string, content: string, parentId?: string) => void;
   onToggleTask: (topicId: string, taskId: string) => void;
   onDeleteTask: (topicId: string, taskId: string) => void;
   onAddBatchTasks: (topicId: string, contents: string[]) => void;
@@ -41,7 +39,7 @@ export function TaskBoard({
   const [isAiLoading, setIsAiLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleAddTask = () => {
+  const handleAddRootTask = () => {
     if (newTaskContent.trim()) {
       onAddTask(topic.id, newTaskContent);
       setNewTaskContent("");
@@ -70,12 +68,18 @@ export function TaskBoard({
     }
   };
 
-  const sortedTasks = [...topic.tasks].sort((a, b) => {
-    if (a.completed === b.completed) return b.createdAt - a.createdAt;
-    return a.completed ? 1 : -1;
-  });
+  // Helper to count total tasks recursively
+  const countAllTasks = (tasks: any[]): number => {
+    return tasks.reduce((acc, task) => acc + 1 + countAllTasks(task.children), 0);
+  };
 
-  const completedCount = topic.tasks.filter(t => t.completed).length;
+  // Helper to count completed tasks recursively
+  const countCompletedTasks = (tasks: any[]): number => {
+    return tasks.reduce((acc, task) => acc + (task.completed ? 1 : 0) + countCompletedTasks(task.children), 0);
+  };
+
+  const totalTasks = countAllTasks(topic.tasks);
+  const completedTasks = countCompletedTasks(topic.tasks);
 
   return (
     <div className="flex-1 overflow-y-auto p-8 max-w-5xl mx-auto w-full">
@@ -111,7 +115,7 @@ export function TaskBoard({
         <div className="flex items-center gap-6 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-accent" />
-            <span>{completedCount} / {topic.tasks.length} Hoàn thành</span>
+            <span>{completedTasks} / {totalTasks} Hoàn thành</span>
           </div>
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4" />
@@ -123,14 +127,14 @@ export function TaskBoard({
       <div className="mb-8 animate-in fade-in slide-in-from-bottom-2 duration-500 delay-150">
         <div className="flex gap-3 bg-white p-2 rounded-2xl shadow-sm border border-border">
           <Input
-            placeholder={`Thêm ghi chú vào "${topic.name}"...`}
+            placeholder={`Thêm ghi chú mẹ mới vào "${topic.name}"...`}
             value={newTaskContent}
             onChange={(e) => setNewTaskContent(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleAddTask()}
+            onKeyDown={(e) => e.key === "Enter" && handleAddRootTask()}
             className="border-none bg-transparent shadow-none focus-visible:ring-0 text-lg py-6"
           />
           <Button 
-            onClick={handleAddTask} 
+            onClick={handleAddRootTask} 
             size="icon" 
             className="h-12 w-12 rounded-xl bg-accent hover:bg-accent/90 shrink-0"
           >
@@ -139,45 +143,23 @@ export function TaskBoard({
         </div>
       </div>
 
-      <div className="grid gap-3 mb-10">
-        {sortedTasks.length === 0 ? (
+      <div className="flex flex-col gap-4 mb-20">
+        {topic.tasks.length === 0 ? (
           <div className="text-center py-20 border-2 border-dashed border-border rounded-3xl opacity-60">
             <Zap className="w-12 h-12 text-primary/20 mx-auto mb-4" />
             <h3 className="text-xl font-medium text-foreground mb-1">Danh mục trống</h3>
-            <p className="text-muted-foreground">Thêm một ghi chú hoặc sử dụng AI Breakdown để bắt đầu.</p>
+            <p className="text-muted-foreground">Bắt đầu bằng cách thêm một ghi chú mẹ.</p>
           </div>
         ) : (
-          sortedTasks.map((task) => (
-            <Card 
-              key={task.id} 
-              className={`group border-none shadow-sm transition-all duration-300 rounded-2xl overflow-hidden hover:shadow-md ${
-                task.completed ? "bg-muted/30" : "bg-white"
-              }`}
-            >
-              <CardContent className="p-4 flex items-center gap-4">
-                <button
-                  onClick={() => onToggleTask(topic.id, task.id)}
-                  className="shrink-0 transition-transform active:scale-90"
-                >
-                  {task.completed ? (
-                    <CheckCircle2 className="w-6 h-6 text-accent fill-accent/10" />
-                  ) : (
-                    <Circle className="w-6 h-6 text-muted-foreground hover:text-accent transition-colors" />
-                  )}
-                </button>
-                <span className={`flex-1 text-base transition-all duration-300 ${
-                  task.completed ? "text-muted-foreground line-through opacity-60" : "text-foreground font-medium"
-                }`}>
-                  {task.content}
-                </span>
-                <button
-                  onClick={() => onDeleteTask(topic.id, task.id)}
-                  className="opacity-0 group-hover:opacity-100 p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </CardContent>
-            </Card>
+          topic.tasks.map((task) => (
+            <TaskItem
+              key={task.id}
+              task={task}
+              topicId={topic.id}
+              onToggle={onToggleTask}
+              onDelete={onDeleteTask}
+              onAddChild={onAddTask}
+            />
           ))
         )}
       </div>

@@ -1,10 +1,9 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
 import { Topic, Task } from "@/lib/types";
 
-const STORAGE_KEY = "topictally_data_v1";
+const STORAGE_KEY = "topictally_data_v2"; // Update key for new structure
 
 const DEFAULT_TOPICS: Topic[] = [
   {
@@ -12,8 +11,15 @@ const DEFAULT_TOPICS: Topic[] = [
     name: "Ghi chú chung",
     description: "Danh mục mặc định cho mọi thứ",
     tasks: [
-      { id: "t1", content: "Bắt đầu tạo danh mục mới ở menu bên trái", completed: false, createdAt: Date.now() },
-      { id: "t2", content: "Sử dụng AI Breakdown để chia nhỏ công việc", completed: true, createdAt: Date.now() - 100000 },
+      { 
+        id: "t1", 
+        content: "Ghi chú mẹ đầu tiên", 
+        completed: false, 
+        createdAt: Date.now(),
+        children: [
+          { id: "t1-1", content: "Đây là ghi chú con", completed: true, createdAt: Date.now() - 50000, children: [] }
+        ]
+      },
     ],
     color: "hsl(227, 65%, 48%)",
   },
@@ -68,44 +74,74 @@ export function useTopicTally() {
     }
   };
 
-  const addTask = (topicId: string, content: string) => {
+  // Helper function to update task in a tree
+  const updateTaskInTree = (tasks: Task[], taskId: string, updater: (task: Task) => Task | null): Task[] => {
+    return tasks.reduce((acc: Task[], task) => {
+      if (task.id === taskId) {
+        const updated = updater(task);
+        if (updated) acc.push(updated);
+        return acc;
+      }
+      acc.push({
+        ...task,
+        children: updateTaskInTree(task.children, taskId, updater)
+      });
+      return acc;
+    }, []);
+  };
+
+  const addTask = (topicId: string, content: string, parentId?: string) => {
+    const newTask: Task = { 
+      id: crypto.randomUUID(), 
+      content, 
+      completed: false, 
+      createdAt: Date.now(), 
+      children: [] 
+    };
+
     setTopics((prev) =>
-      prev.map((t) =>
-        t.id === topicId
-          ? {
-              ...t,
-              tasks: [
-                ...t.tasks,
-                { id: crypto.randomUUID(), content, completed: false, createdAt: Date.now() },
-              ],
-            }
-          : t
-      )
+      prev.map((t) => {
+        if (t.id !== topicId) return t;
+        
+        if (!parentId) {
+          return { ...t, tasks: [...t.tasks, newTask] };
+        } else {
+          return {
+            ...t,
+            tasks: updateTaskInTree(t.tasks, parentId, (parent) => ({
+              ...parent,
+              children: [...parent.children, newTask]
+            }))
+          };
+        }
+      })
     );
   };
 
   const toggleTask = (topicId: string, taskId: string) => {
     setTopics((prev) =>
-      prev.map((t) =>
-        t.id === topicId
-          ? {
-              ...t,
-              tasks: t.tasks.map((task) =>
-                task.id === taskId ? { ...task, completed: !task.completed } : task
-              ),
-            }
-          : t
-      )
+      prev.map((t) => {
+        if (t.id !== topicId) return t;
+        return {
+          ...t,
+          tasks: updateTaskInTree(t.tasks, taskId, (task) => ({
+            ...task,
+            completed: !task.completed
+          }))
+        };
+      })
     );
   };
 
   const deleteTask = (topicId: string, taskId: string) => {
     setTopics((prev) =>
-      prev.map((t) =>
-        t.id === topicId
-          ? { ...t, tasks: t.tasks.filter((task) => task.id !== taskId) }
-          : t
-      )
+      prev.map((t) => {
+        if (t.id !== topicId) return t;
+        return {
+          ...t,
+          tasks: updateTaskInTree(t.tasks, taskId, () => null)
+        };
+      })
     );
   };
 
@@ -114,7 +150,8 @@ export function useTopicTally() {
         id: crypto.randomUUID(),
         content,
         completed: false,
-        createdAt: Date.now()
+        createdAt: Date.now(),
+        children: []
     }));
 
     setTopics((prev) =>

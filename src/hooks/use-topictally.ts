@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -8,11 +9,11 @@ const STORAGE_KEY = "topictally_data_v1";
 const DEFAULT_TOPICS: Topic[] = [
   {
     id: "1",
-    name: "General Tasks",
-    description: "Your daily common tasks",
+    name: "Ghi chú chung",
+    description: "Danh mục mặc định cho mọi thứ",
     tasks: [
-      { id: "t1", content: "Learn how to use TopicTally", completed: false, createdAt: Date.now() },
-      { id: "t2", content: "Create my first topic", completed: true, createdAt: Date.now() - 100000 },
+      { id: "t1", content: "Bắt đầu tạo danh mục mới ở menu bên trái", completed: false, createdAt: Date.now() },
+      { id: "t2", content: "Sử dụng AI Breakdown để chia nhỏ công việc", completed: true, createdAt: Date.now() - 100000 },
     ],
     color: "hsl(227, 65%, 48%)",
   },

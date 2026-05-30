@@ -1,3 +1,4 @@
+
 "use client";
 
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -5,7 +6,9 @@ import { TopicSidebar } from "@/components/TopicSidebar";
 import { TaskBoard } from "@/components/TaskBoard";
 import { useTopicTally } from "@/hooks/use-topictally";
 import { Toaster } from "@/components/ui/toaster";
-import { Loader2 } from "lucide-react";
+import { Loader2, FolderPlus, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { AddTopicDialog } from "@/components/AddTopicDialog";
 
 export default function Home() {
   const {
@@ -26,7 +29,7 @@ export default function Home() {
     return (
       <div className="h-screen w-full flex flex-col items-center justify-center bg-background">
         <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
-        <p className="text-muted-foreground animate-pulse">Đang tải workspace của bạn...</p>
+        <p className="text-muted-foreground animate-pulse font-medium">Đang chuẩn bị không gian làm việc...</p>
       </div>
     );
   }
@@ -52,14 +55,30 @@ export default function Home() {
               onAddBatchTasks={addBatchTasks}
             />
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-background">
-              <div className="w-24 h-24 bg-primary/5 rounded-full flex items-center justify-center mb-6">
-                <Loader2 className="w-10 h-10 text-primary/20" />
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-background max-w-2xl mx-auto">
+              <div className="w-24 h-24 bg-primary/10 rounded-[2rem] flex items-center justify-center mb-8 rotate-3 shadow-xl shadow-primary/5">
+                <FolderPlus className="w-12 h-12 text-primary" />
               </div>
-              <h2 className="text-2xl font-bold mb-2">Chọn một chủ đề để bắt đầu</h2>
-              <p className="text-muted-foreground max-w-sm">
-                Hãy chọn một chủ đề từ menu bên trái hoặc tạo mới một chủ đề để quản lý công việc của bạn.
+              <h2 className="text-3xl font-extrabold mb-4 tracking-tight">Sẵn sàng để tổ chức?</h2>
+              <p className="text-muted-foreground mb-10 text-lg leading-relaxed">
+                Hãy tạo một <strong>Danh mục</strong> mới (như Công việc, Đời sống, Sức khỏe...) để bắt đầu phân loại và quản lý các ghi chú của bạn một cách hiệu quả nhất.
               </p>
+              
+              <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                <AddTopicDialog 
+                  onAddTopic={addTopic} 
+                  trigger={
+                    <Button size="lg" className="rounded-2xl px-8 h-14 text-base font-semibold shadow-lg shadow-primary/20">
+                      <FolderPlus className="w-5 h-4 mr-2" />
+                      Tạo danh mục đầu tiên
+                    </Button>
+                  }
+                />
+                <Button variant="outline" size="lg" className="rounded-2xl px-8 h-14 text-base font-semibold border-2" onClick={() => addTopic("Ghi chú chung")}>
+                  <Sparkles className="w-5 h-4 mr-2 text-accent" />
+                  Dùng danh mục mặc định
+                </Button>
+              </div>
             </div>
           )}
         </main>

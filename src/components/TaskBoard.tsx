@@ -1,7 +1,8 @@
+
 "use client";
 
 import React, { useState } from "react";
-import { Topic, Task } from "@/lib/types";
+import { Topic } from "@/lib/types";
 import { 
   Plus, 
   CheckCircle2, 
@@ -11,7 +12,8 @@ import {
   Loader2, 
   Zap,
   Calendar,
-  ChevronRight
+  ChevronRight,
+  FolderOpen
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,12 +56,12 @@ export function TaskBoard({
         onAddBatchTasks(topic.id, result.subTasks);
         toast({
           title: "AI Breakdown Complete",
-          description: `Đã thêm ${result.subTasks.length} nhiệm vụ mới gợi ý bởi AI.`,
+          description: `Đã thêm ${result.subTasks.length} nhiệm vụ mới gợi ý bởi AI cho danh mục "${topic.name}".`,
         });
       }
     } catch (error) {
       toast({
-        title: "Error",
+        title: "Lỗi",
         description: "Không thể thực hiện chia nhỏ nhiệm vụ lúc này.",
         variant: "destructive",
       });
@@ -82,10 +84,13 @@ export function TaskBoard({
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="outline" className="border-primary/20 text-primary bg-primary/5 px-3 py-0.5 rounded-full font-semibold">
-                Workspaces
+                Workspace
               </Badge>
               <ChevronRight className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium text-muted-foreground">{topic.name}</span>
+              <div className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+                <FolderOpen className="w-3.5 h-3.5" />
+                <span>{topic.name}</span>
+              </div>
             </div>
             <h1 className="text-4xl font-extrabold text-foreground tracking-tight">{topic.name}</h1>
           </div>
@@ -106,11 +111,11 @@ export function TaskBoard({
         <div className="flex items-center gap-6 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-accent" />
-            <span>{completedCount} / {topic.tasks.length} Completed</span>
+            <span>{completedCount} / {topic.tasks.length} Hoàn thành</span>
           </div>
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4" />
-            <span>Created Recently</span>
+            <span>Danh mục: {topic.name}</span>
           </div>
         </div>
       </header>
@@ -118,7 +123,7 @@ export function TaskBoard({
       <div className="mb-8 animate-in fade-in slide-in-from-bottom-2 duration-500 delay-150">
         <div className="flex gap-3 bg-white p-2 rounded-2xl shadow-sm border border-border">
           <Input
-            placeholder="Bạn cần làm gì tiếp theo?"
+            placeholder={`Thêm ghi chú vào "${topic.name}"...`}
             value={newTaskContent}
             onChange={(e) => setNewTaskContent(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAddTask()}
@@ -138,8 +143,8 @@ export function TaskBoard({
         {sortedTasks.length === 0 ? (
           <div className="text-center py-20 border-2 border-dashed border-border rounded-3xl opacity-60">
             <Zap className="w-12 h-12 text-primary/20 mx-auto mb-4" />
-            <h3 className="text-xl font-medium text-foreground mb-1">Chưa có nhiệm vụ nào</h3>
-            <p className="text-muted-foreground">Thêm một nhiệm vụ hoặc sử dụng AI để bắt đầu.</p>
+            <h3 className="text-xl font-medium text-foreground mb-1">Danh mục trống</h3>
+            <p className="text-muted-foreground">Thêm một ghi chú hoặc sử dụng AI Breakdown để bắt đầu.</p>
           </div>
         ) : (
           sortedTasks.map((task) => (

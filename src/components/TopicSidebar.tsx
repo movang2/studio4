@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { 
   Sidebar, 
   SidebarHeader, 
@@ -14,18 +15,9 @@ import {
   SidebarMenuButton 
 } from "@/components/ui/sidebar";
 import { Topic } from "@/lib/types";
-import { Plus, Layout, Trash2, FolderOpen, Target } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Trash2, FolderOpen, Target, Hash } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import { AddTopicDialog } from "./AddTopicDialog";
 
 interface TopicSidebarProps {
   topics: Topic[];
@@ -42,17 +34,6 @@ export function TopicSidebar({
   onAddTopic, 
   onDeleteTopic 
 }: TopicSidebarProps) {
-  const [newTopicName, setNewTopicName] = useState("");
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-  const handleCreate = () => {
-    if (newTopicName.trim()) {
-      onAddTopic(newTopicName);
-      setNewTopicName("");
-      setIsDialogOpen(false);
-    }
-  };
-
   return (
     <Sidebar className="border-r border-sidebar-border shadow-sm">
       <SidebarHeader className="p-6">
@@ -62,7 +43,7 @@ export function TopicSidebar({
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight text-primary">TopicTally</h1>
-            <p className="text-xs text-muted-foreground">Focus & Productive</p>
+            <p className="text-xs text-muted-foreground">Quản lý theo danh mục</p>
           </div>
         </div>
       </SidebarHeader>
@@ -70,34 +51,8 @@ export function TopicSidebar({
       <SidebarContent>
         <SidebarGroup>
           <div className="px-4 flex items-center justify-between mb-2">
-            <SidebarGroupLabel className="text-sm font-semibold text-foreground">Topics</SidebarGroupLabel>
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 text-accent hover:text-accent hover:bg-accent/10">
-                  <Plus className="h-5 w-5" />
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                  <DialogTitle>Tạo chủ đề mới</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Input
-                      placeholder="Tên chủ đề (ví dụ: Học React, Du lịch...)"
-                      value={newTopicName}
-                      onChange={(e) => setNewTopicName(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && handleCreate()}
-                      autoFocus
-                    />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Hủy</Button>
-                  <Button className="bg-accent hover:bg-accent/90" onClick={handleCreate}>Thêm chủ đề</Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+            <SidebarGroupLabel className="text-sm font-semibold text-foreground uppercase tracking-wider">Danh mục</SidebarGroupLabel>
+            <AddTopicDialog onAddTopic={onAddTopic} />
           </div>
 
           <SidebarGroupContent>
@@ -146,7 +101,7 @@ export function TopicSidebar({
                           />
                           <div className="flex justify-between text-[10px]">
                             <span className={activeTopicId === topic.id ? "text-white/80" : "text-muted-foreground"}>
-                              {totalCount} tasks
+                              {totalCount} ghi chú
                             </span>
                             <span className={activeTopicId === topic.id ? "text-white/80" : "text-muted-foreground"}>
                               {Math.round(progress)}%
@@ -164,10 +119,13 @@ export function TopicSidebar({
       </SidebarContent>
 
       <SidebarFooter className="p-4 border-t border-sidebar-border bg-sidebar-background/50">
-        <div className="bg-accent/5 rounded-xl p-4 border border-accent/10">
-          <p className="text-xs font-semibold text-accent uppercase tracking-wider mb-2">Pro Tip</p>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
-            Sử dụng AI để chia nhỏ các mục tiêu phức tạp thành các nhiệm vụ cụ thể.
+        <div className="bg-primary/5 rounded-2xl p-4 border border-primary/10">
+          <div className="flex items-center gap-2 mb-2">
+             <Hash className="w-3 h-3 text-primary" />
+             <p className="text-[10px] font-bold text-primary uppercase tracking-widest">Gợi ý</p>
+          </div>
+          <p className="text-[11px] text-muted-foreground leading-relaxed italic">
+            "Chia nhỏ danh mục giúp bộ não của bạn tập trung sâu hơn vào từng ngữ cảnh cụ thể."
           </p>
         </div>
       </SidebarFooter>

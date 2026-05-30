@@ -10,7 +10,8 @@ import {
   ChevronRight,
   FolderOpen,
   Search,
-  X
+  X,
+  Settings2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,7 @@ import { smartTaskBreakdown } from "@/ai/flows/smart-task-breakdown-tool";
 import { useToast } from "@/hooks/use-toast";
 import { TaskItem } from "./TaskItem";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
 
 interface TaskBoardProps {
   topic: Topic;
@@ -38,6 +40,7 @@ export function TaskBoard({
   const [newTaskContent, setNewTaskContent] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [isAiLoading, setIsAiLoading] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
   const { toast } = useToast();
 
   const handleAddRootTask = () => {
@@ -138,18 +141,32 @@ export function TaskBoard({
               )}
             </div>
 
-            <Button 
-              onClick={handleAiBreakdown} 
-              disabled={isAiLoading}
-              className="bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20 rounded-xl px-6"
-            >
-              {isAiLoading ? (
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              ) : (
-                <Sparkles className="w-4 h-4 mr-2" />
-              )}
-              AI gợi ý
-            </Button>
+            <div className="flex gap-2">
+              <Button 
+                variant={isEditMode ? "default" : "outline"}
+                onClick={() => setIsEditMode(!isEditMode)}
+                className={cn(
+                  "rounded-xl h-10 px-4 transition-all duration-300",
+                  isEditMode ? "bg-accent hover:bg-accent/90 border-transparent text-white" : "border-2 bg-white"
+                )}
+              >
+                <Settings2 className="w-4 h-4 mr-2" />
+                {isEditMode ? "Đang quản lý" : "Quản lý"}
+              </Button>
+
+              <Button 
+                onClick={handleAiBreakdown} 
+                disabled={isAiLoading}
+                className="bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20 rounded-xl px-6"
+              >
+                {isAiLoading ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <Sparkles className="w-4 h-4 mr-2" />
+                )}
+                AI gợi ý
+              </Button>
+            </div>
           </div>
         </div>
       </header>
@@ -195,6 +212,7 @@ export function TaskBoard({
               onDelete={onDeleteTask}
               onEdit={onEditTask}
               onAddChild={onAddTask}
+              isEditMode={isEditMode}
             />
           ))
         )}

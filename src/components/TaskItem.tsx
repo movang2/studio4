@@ -12,6 +12,7 @@ interface TaskItemProps {
   task: Task;
   topicId: string;
   level?: number;
+  isEditMode?: boolean;
   onDelete: (topicId: string, taskId: string) => void;
   onEdit: (topicId: string, taskId: string, content: string) => void;
   onAddChild: (topicId: string, content: string, parentId: string) => void;
@@ -21,6 +22,7 @@ export function TaskItem({
   task, 
   topicId, 
   level = 0, 
+  isEditMode = false,
   onDelete, 
   onEdit,
   onAddChild 
@@ -56,7 +58,8 @@ export function TaskItem({
     <div className="flex flex-col gap-2">
       <Card 
         className={cn(
-          "group border-none shadow-sm transition-all duration-300 rounded-2xl overflow-hidden hover:shadow-md bg-white"
+          "group border-none shadow-sm transition-all duration-300 rounded-2xl overflow-hidden bg-white",
+          isEditMode && "ring-1 ring-accent/20 shadow-md"
         )}
       >
         <CardContent className="p-4 flex items-start gap-3">
@@ -88,28 +91,34 @@ export function TaskItem({
           </div>
 
           {!isEditing && (
-            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-              <button
-                onClick={() => setShowAddChild(!showAddChild)}
-                className="p-2 text-muted-foreground hover:text-accent hover:bg-accent/10 rounded-xl transition-all"
-                title="Thêm ghi chú con"
-              >
-                <Plus className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setIsEditing(true)}
-                className="p-2 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
-                title="Sửa"
-              >
-                <Edit2 className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => onDelete(topicId, task.id)}
-                className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all"
-                title="Xóa"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+            <div className="flex items-center gap-1">
+              {/* Only show actions if Edit Mode is ON */}
+              {isEditMode ? (
+                <div className="flex items-center gap-1 animate-in fade-in zoom-in duration-200">
+                  <button
+                    onClick={() => setShowAddChild(!showAddChild)}
+                    className="p-2 text-accent hover:bg-accent/10 rounded-xl transition-all"
+                    title="Thêm ghi chú con"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => setIsEditing(true)}
+                    className="p-2 text-primary hover:bg-primary/10 rounded-xl transition-all"
+                    title="Sửa"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => onDelete(topicId, task.id)}
+                    className="p-2 text-destructive hover:bg-destructive/10 rounded-xl transition-all"
+                    title="Xóa"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : null}
+
               {(task.children.length > 0) && (
                 <button
                   onClick={() => setIsExpanded(!isExpanded)}
@@ -152,6 +161,7 @@ export function TaskItem({
               task={child}
               topicId={topicId}
               level={level + 1}
+              isEditMode={isEditMode}
               onDelete={onDelete}
               onEdit={onEdit}
               onAddChild={onAddChild}

@@ -1,8 +1,7 @@
-
 "use client";
 
-import React, { useState } from "react";
-import { Topic } from "@/lib/types";
+import React, { useState, useMemo } from "react";
+import { Topic, Task } from "@/lib/types";
 import { 
   Plus, 
   Sparkles, 
@@ -10,6 +9,8 @@ import {
   Zap,
   ChevronRight,
   FolderOpen,
+  Search,
+  X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,6 +36,7 @@ export function TaskBoard({
   onAddBatchTasks 
 }: TaskBoardProps) {
   const [newTaskContent, setNewTaskContent] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [isAiLoading, setIsAiLoading] = useState(false);
   const { toast } = useToast();
 
@@ -67,6 +69,30 @@ export function TaskBoard({
     }
   };
 
+  // Filter tasks based on search query recursively
+  const filteredTasks = useMemo(() => {
+    if (!searchQuery.trim()) return topic.tasks;
+
+    const query = searchQuery.toLowerCase();
+    
+    const filterFn = (tasks: Task[]): Task[] => {
+      return tasks.reduce((acc: Task[], task) => {
+        const matchesCurrent = task.content.toLowerCase().includes(query);
+        const filteredChildren = filterFn(task.children);
+        
+        if (matchesCurrent || filteredChildren.length > 0) {
+          acc.push({
+            ...task,
+            children: filteredChildren
+          });
+        }
+        return acc;
+      }, []);
+    };
+
+    return filterFn(topic.tasks);
+  }, [topic.tasks, searchQuery]);
+
   return (
     <div className="flex-1 overflow-y-auto p-4 md:p-8 max-w-5xl mx-auto w-full">
       <header className="mb-6 md:mb-10 animate-in fade-in slide-in-from-top-4 duration-500">
@@ -89,18 +115,42 @@ export function TaskBoard({
             </div>
             <h1 className="text-3xl md:text-4xl font-extrabold text-foreground tracking-tight">{topic.name}</h1>
           </div>
-          <Button 
-            onClick={handleAiBreakdown} 
-            disabled={isAiLoading}
-            className="bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20 rounded-xl px-6 w-fit"
-          >
-            {isAiLoading ? (
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-            ) : (
-              <Sparkles className="w-4 h-4 mr-2" />
-            )}
-            AI gợi ý kiến thức
-          </Button>
+          
+          <div className="flex flex-col sm:flex-row gap-3">
+            {/* Search Input */}
+            <div className="relative group">
+              <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+                <Search className="h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+              </div>
+              <Input
+                placeholder="Tìm ghi chú..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 pr-8 h-10 w-full sm:w-64 rounded-xl border-2 focus-visible:ring-primary/20 bg-white"
+              />
+              {searchQuery && (
+                <button 
+                  onClick={() => setSearchQuery("")}
+                  className="absolute inset-y-0 right-2 flex items-center px-1 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            <Button 
+              onClick={handleAiBreakdown} 
+              disabled={isAiLoading}
+              className="bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20 rounded-xl px-6"
+            >
+              {isAiLoading ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Sparkles className="w-4 h-4 mr-2" />
+              )}
+              AI gợi ý
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -126,14 +176,18 @@ export function TaskBoard({
       </div>
 
       <div className="flex flex-col gap-4 mb-20">
-        {topic.tasks.length === 0 ? (
+        {filteredTasks.length === 0 ? (
           <div className="text-center py-20 border-2 border-dashed border-border rounded-3xl opacity-60">
             <Zap className="w-12 h-12 text-primary/20 mx-auto mb-4" />
-            <h3 className="text-xl font-medium text-foreground mb-1">Danh mục trống</h3>
-            <p className="text-muted-foreground">Bắt đầu bằng cách thêm một ghi chú chính.</p>
+            <h3 className="text-xl font-medium text-foreground mb-1">
+              {searchQuery ? "Không tìm thấy kết quả" : "Danh mục trống"}
+            </h3>
+            <p className="text-muted-foreground">
+              {searchQuery ? "Hãy thử từ khóa khác." : "Bắt đầu bằng cách thêm một ghi chú chính."}
+            </p>
           </div>
         ) : (
-          topic.tasks.map((task) => (
+          filteredTasks.map((task) => (
             <TaskItem
               key={task.id}
               task={task}

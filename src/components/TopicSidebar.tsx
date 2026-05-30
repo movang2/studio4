@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useRef } from "react";
@@ -118,7 +119,7 @@ export function TopicSidebar({
           ) : (
             <Button onClick={handleLogin} variant="outline" className="w-full gap-2 rounded-xl py-6 border-dashed border-2 hover:border-primary hover:bg-primary/5 transition-all">
               <LogIn className="w-4 h-4 text-primary" />
-              <span className="font-semibold">Đăng nhập đồng bộ</span>
+              <span className="font-semibold">Đăng nhập Gmail</span>
             </Button>
           )}
         </div>
@@ -169,19 +170,19 @@ export function TopicSidebar({
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-4 border-t border-sidebar-border bg-muted/30">
+      <SidebarFooter className="p-4 border-t border-sidebar-border bg-background">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2 px-2 mb-1">
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Sao lưu dữ liệu</span>
+            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Sao lưu dữ liệu (JSON)</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" size="sm" className="rounded-xl h-10 gap-1 text-[11px] font-bold" onClick={onExportData}>
+            <Button variant="outline" size="sm" className="rounded-xl h-10 gap-1 text-[11px] font-bold border-2" onClick={onExportData}>
               <Download className="w-3.5 h-3.5" />
-              Xuất JSON
+              Lưu JSON
             </Button>
-            <Button variant="outline" size="sm" className="rounded-xl h-10 gap-1 text-[11px] font-bold" onClick={handleImportClick}>
+            <Button variant="outline" size="sm" className="rounded-xl h-10 gap-1 text-[11px] font-bold border-2" onClick={handleImportClick}>
               <Upload className="w-3.5 h-3.5" />
-              Nhập JSON
+              Khôi phục
             </Button>
           </div>
           <input type="file" accept=".json" className="hidden" ref={fileInputRef} onChange={handleFileChange} />

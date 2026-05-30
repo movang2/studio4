@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -16,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { smartTaskBreakdown } from "@/ai/flows/smart-task-breakdown-tool";
 import { useToast } from "@/hooks/use-toast";
 import { TaskItem } from "./TaskItem";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 interface TaskBoardProps {
   topic: Topic;
@@ -66,9 +68,14 @@ export function TaskBoard({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-8 max-w-5xl mx-auto w-full">
-      <header className="mb-10 animate-in fade-in slide-in-from-top-4 duration-500">
-        <div className="flex items-start justify-between mb-4">
+    <div className="flex-1 overflow-y-auto p-4 md:p-8 max-w-5xl mx-auto w-full">
+      <header className="mb-6 md:mb-10 animate-in fade-in slide-in-from-top-4 duration-500">
+        <div className="flex items-center gap-2 md:hidden mb-4">
+          <SidebarTrigger />
+          <span className="text-sm font-bold text-primary">TopicTally Menu</span>
+        </div>
+        
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="outline" className="border-primary/20 text-primary bg-primary/5 px-3 py-0.5 rounded-full font-semibold">
@@ -80,12 +87,12 @@ export function TaskBoard({
                 <span>{topic.name}</span>
               </div>
             </div>
-            <h1 className="text-4xl font-extrabold text-foreground tracking-tight">{topic.name}</h1>
+            <h1 className="text-3xl md:text-4xl font-extrabold text-foreground tracking-tight">{topic.name}</h1>
           </div>
           <Button 
             onClick={handleAiBreakdown} 
             disabled={isAiLoading}
-            className="bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20 rounded-xl px-6"
+            className="bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20 rounded-xl px-6 w-fit"
           >
             {isAiLoading ? (
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />

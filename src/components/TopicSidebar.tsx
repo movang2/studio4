@@ -12,7 +12,8 @@ import {
   SidebarGroupContent, 
   SidebarMenu, 
   SidebarMenuItem, 
-  SidebarMenuButton 
+  SidebarMenuButton,
+  SidebarMenuAction
 } from "@/components/ui/sidebar";
 import { Topic } from "@/lib/types";
 import { Trash2, FolderOpen, Target, PlusCircle, Download, Upload, LogIn, LogOut, UserCircle } from "lucide-react";
@@ -52,7 +53,7 @@ export function TopicSidebar({
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
-      toast({ title: "Đã đăng nhập", description: "Ghi chú của bạn đã được đồng bộ." });
+      toast({ title: "Đã đăng nhập", description: "Dữ liệu của bạn đang được đồng bộ." });
     } catch (error) {
       toast({ title: "Lỗi đăng nhập", variant: "destructive" });
     }
@@ -95,15 +96,15 @@ export function TopicSidebar({
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight text-primary">TopicTally</h1>
-            <p className="text-xs text-muted-foreground">Kiến thức là sức mạnh</p>
+            <p className="text-xs text-muted-foreground">Sổ tay thông minh</p>
           </div>
         </div>
 
         <div className="mb-4">
           {user ? (
             <div className="flex items-center justify-between p-2 bg-primary/5 rounded-xl border border-primary/10">
-              <div className="flex items-center gap-2">
-                <Avatar className="h-8 w-8">
+              <div className="flex items-center gap-2 overflow-hidden">
+                <Avatar className="h-8 w-8 shrink-0">
                   <AvatarImage src={user.photoURL || ""} />
                   <AvatarFallback><UserCircle className="w-5 h-5" /></AvatarFallback>
                 </Avatar>
@@ -112,14 +113,14 @@ export function TopicSidebar({
                   <span className="text-[10px] text-muted-foreground truncate">Đã đồng bộ</span>
                 </div>
               </div>
-              <Button variant="ghost" size="icon" onClick={handleLogout} className="h-8 w-8 text-muted-foreground">
+              <Button variant="ghost" size="icon" onClick={handleLogout} className="h-8 w-8 text-muted-foreground shrink-0">
                 <LogOut className="w-4 h-4" />
               </Button>
             </div>
           ) : (
             <Button onClick={handleLogin} variant="outline" className="w-full gap-2 rounded-xl py-6 border-dashed border-2 hover:border-primary hover:bg-primary/5 transition-all">
               <LogIn className="w-4 h-4 text-primary" />
-              <span className="font-semibold">Đăng nhập Gmail</span>
+              <span className="font-semibold">Đăng nhập Google</span>
             </Button>
           )}
         </div>
@@ -143,26 +144,23 @@ export function TopicSidebar({
           <SidebarGroupContent>
             <SidebarMenu className="px-2">
               {topics.map((topic) => (
-                <SidebarMenuItem key={topic.id} className="mb-1">
+                <SidebarMenuItem key={topic.id} className="mb-1 group/menu-item">
                   <SidebarMenuButton
                     isActive={activeTopicId === topic.id}
                     onClick={() => onSelectTopic(topic.id)}
-                    className={`w-full group rounded-xl p-3 h-auto ${activeTopicId === topic.id ? "bg-primary text-white" : "hover:bg-sidebar-accent"}`}
+                    className={`w-full rounded-xl p-3 h-auto ${activeTopicId === topic.id ? "bg-primary text-white hover:bg-primary/90" : "hover:bg-sidebar-accent"}`}
                   >
-                    <div className="w-full flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <FolderOpen className={`w-4 h-4 ${activeTopicId === topic.id ? "text-white" : "text-primary"}`} />
-                        <span className="font-medium truncate">{topic.name}</span>
-                      </div>
-                      <span 
-                        role="button"
-                        onClick={(e) => { e.stopPropagation(); onDeleteTopic(topic.id); }} 
-                        className={`opacity-0 group-hover:opacity-100 p-1 rounded-md transition-opacity cursor-pointer ${activeTopicId === topic.id ? "text-white/60 hover:text-white" : "text-muted-foreground hover:text-destructive"}`}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </span>
+                    <div className="flex items-center gap-2 overflow-hidden">
+                      <FolderOpen className={`w-4 h-4 shrink-0 ${activeTopicId === topic.id ? "text-white" : "text-primary"}`} />
+                      <span className="font-medium truncate">{topic.name}</span>
                     </div>
                   </SidebarMenuButton>
+                  <SidebarMenuAction
+                    onClick={(e) => { e.stopPropagation(); onDeleteTopic(topic.id); }}
+                    className={`${activeTopicId === topic.id ? "text-white/70 hover:text-white" : "text-muted-foreground hover:text-destructive"}`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </SidebarMenuAction>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
@@ -170,15 +168,15 @@ export function TopicSidebar({
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-4 border-t border-sidebar-border bg-background">
+      <SidebarFooter className="p-4 border-t border-sidebar-border bg-background mt-auto">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2 px-2 mb-1">
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Sao lưu dữ liệu (JSON)</span>
+            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Sao lưu offline (.JSON)</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Button variant="outline" size="sm" className="rounded-xl h-10 gap-1 text-[11px] font-bold border-2" onClick={onExportData}>
               <Download className="w-3.5 h-3.5" />
-              Lưu JSON
+              Tải JSON
             </Button>
             <Button variant="outline" size="sm" className="rounded-xl h-10 gap-1 text-[11px] font-bold border-2" onClick={handleImportClick}>
               <Upload className="w-3.5 h-3.5" />

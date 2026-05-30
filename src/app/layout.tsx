@@ -4,8 +4,8 @@ import './globals.css';
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
-  title: 'TopicTally - Smart Goal Organization',
-  description: 'Ghi chú và quản lý công việc thông minh theo chủ đề với sự hỗ trợ của AI.',
+  title: 'TopicTally - Sổ Tay Kiến Thức Thông Minh',
+  description: 'Ghi chú và quản lý kiến thức theo sơ đồ cây với sự hỗ trợ của AI.',
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="vi">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

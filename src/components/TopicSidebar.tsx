@@ -15,9 +15,10 @@ import {
   SidebarMenuButton 
 } from "@/components/ui/sidebar";
 import { Topic } from "@/lib/types";
-import { Trash2, FolderOpen, Target, Hash } from "lucide-react";
+import { Trash2, FolderOpen, Target, Hash, PlusCircle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { AddTopicDialog } from "./AddTopicDialog";
+import { Button } from "@/components/ui/button";
 
 interface TopicSidebarProps {
   topics: Topic[];
@@ -37,7 +38,7 @@ export function TopicSidebar({
   return (
     <Sidebar className="border-r border-sidebar-border shadow-sm">
       <SidebarHeader className="p-6">
-        <div className="flex items-center gap-3 mb-2">
+        <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-primary-foreground shadow-lg">
             <Target className="w-6 h-6" />
           </div>
@@ -46,13 +47,23 @@ export function TopicSidebar({
             <p className="text-xs text-muted-foreground">Quản lý theo danh mục</p>
           </div>
         </div>
+
+        {/* Nút thêm danh mục nổi bật ngay dưới Header */}
+        <AddTopicDialog 
+          onAddTopic={onAddTopic} 
+          trigger={
+            <Button className="w-full justify-start gap-2 rounded-xl shadow-sm hover:shadow-md transition-all py-6 mb-4" variant="outline">
+              <PlusCircle className="w-5 h-5 text-accent" />
+              <span className="font-semibold text-foreground">Thêm danh mục mới</span>
+            </Button>
+          }
+        />
       </SidebarHeader>
 
       <SidebarContent>
         <SidebarGroup>
-          <div className="px-4 flex items-center justify-between mb-2">
-            <SidebarGroupLabel className="text-sm font-semibold text-foreground uppercase tracking-wider">Danh mục</SidebarGroupLabel>
-            <AddTopicDialog onAddTopic={onAddTopic} />
+          <div className="px-4 mb-2">
+            <SidebarGroupLabel className="text-sm font-semibold text-foreground uppercase tracking-wider">Danh mục của bạn</SidebarGroupLabel>
           </div>
 
           <SidebarGroupContent>
